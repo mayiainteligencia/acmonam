@@ -1,0 +1,52 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    TZ: UTC
+  volumes:
+    - ./data:/data
+    - ./channels.yml:/app/channels.yml:ro
+    - models:/models
+  depends_on: [postgres, redis]
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: monitortel
+      POSTGRES_PASSWORD: monitortel
+      POSTGRES_DB: monitortel
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+
+  capture:
+    <<: *app
+    command: python -m app.capture
+    mem_limit: 512m
+
+  vision:
+    <<: *app
+    command: rq worker vision --worker-class rq.SimpleWorker --url redis://redis:6379/0
+    mem_limit: 2g
+
+  audio:
+    <<: *app
+    command: rq worker audio --worker-class rq.SimpleWorker --url redis://redis:6379/0
+    mem_limit: 3g
+
+  retention:
+    <<: *app
+    command: python -m app.retention
+    mem_limit: 512m
+
+volumes:
+  pg:
+  models:

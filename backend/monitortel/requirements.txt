@@ -1,0 +1,9 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+ultralytics
+faster-whisper
+psycopg[binary]
+redis
+rq
+pyyaml

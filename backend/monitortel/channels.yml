@@ -1,0 +1,5 @@
+# source: URL del stream (http/rtmp/rtsp/udp/srt) o ruta de archivo (se repite en bucle para pruebas)
+canales:
+  - id: prueba
+    nombre: Canal de prueba
+    source: /data/pruebas/muestra.mp4

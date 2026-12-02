@@ -5,3 +5,10 @@ backend/monitorsol/db/*.sqlite-wal
 bench_*.txt
 bench_audio.wav
 backend/monitorsol/__pycache__/*.pyc
+
+venv/
+.venv/
+node_modules/
+.env
+dist/
+__pycache__/
